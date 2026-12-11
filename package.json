@@ -1,0 +1,12 @@
+{
+  "name": "spesami",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lista della spesa installabile che calcola quanti buoni pasto usare.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/",
+    "icons": "node tools/make-icons.mjs"
+  }
+}

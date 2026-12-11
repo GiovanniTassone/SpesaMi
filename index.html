@@ -1,1 +1,204 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><link rel="icon" href="/SpesaMi/favicon.ico"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="description" content="Web site created using create-react-app"/><link rel="apple-touch-icon" href="/SpesaMi/logo192.png"/><link rel="manifest" href="/SpesaMi/manifest.json"/><title>React App</title><script defer="defer" src="/SpesaMi/static/js/main.f8cbb9b6.js"></script><link href="/SpesaMi/static/css/main.b77bc854.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div></body></html>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>SpesaMi</title>
+  <meta name="description" content="Lista della spesa che calcola quanti buoni pasto usare.">
+  <meta name="theme-color" content="#efe6ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0a1c" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SpesaMi">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <button class="mini glass" id="mini" type="button" aria-label="Torna al riepilogo" tabindex="-1"></button>
+
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <p class="hello" id="hello">Ciao!</p>
+        <h1>SpesaMi</h1>
+      </div>
+      <div class="top-actions">
+        <button class="glass round" id="btn-menu" type="button" aria-label="Azioni sulla spesa" data-icon="dots"></button>
+        <button class="glass round" id="btn-settings" type="button" aria-label="Impostazioni" data-icon="sliders"></button>
+      </div>
+    </header>
+
+    <section class="glass summary" id="summary" aria-label="Riepilogo">
+      <div class="sum-head">
+        <div>
+          <span class="label">Totale</span>
+          <strong class="total" id="total">0,00 €</strong>
+        </div>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="tiles">
+        <button class="tile tile-ticket" id="btn-ticket" type="button">
+          <span class="label">Buono <span data-icon="pencil"></span></span>
+          <strong id="ticket-val">7,60 €</strong>
+          <span class="note" id="ticket-note">predefinito</span>
+        </button>
+        <div class="tile">
+          <span class="label">Buoni</span>
+          <strong id="tickets">0</strong>
+          <span class="note" id="tickets-note"></span>
+        </div>
+        <div class="tile tile-rest">
+          <span class="label">Da pagare</span>
+          <strong id="rest">0,00 €</strong>
+          <span class="note" id="rest-note">carta o contanti</span>
+        </div>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </section>
+
+    <ul class="list" id="list" aria-label="Lista della spesa"></ul>
+
+    <div class="empty glass" id="empty">
+      <div class="empty-ic" data-icon="bag"></div>
+      <h2>La lista è vuota</h2>
+      <p>Scrivi un prodotto qui sotto. Il prezzo puoi metterlo anche dopo, quando lo vedi sullo scaffale.</p>
+    </div>
+  </div>
+
+  <form class="addbar glass" id="add-form" autocomplete="off">
+    <input id="add-name" type="text" placeholder="Aggiungi un prodotto" list="suggestions" maxlength="80"
+           enterkeyhint="done" aria-label="Nome del prodotto" autocapitalize="sentences">
+    <input id="add-price" type="text" inputmode="decimal" placeholder="€" enterkeyhint="done"
+           aria-label="Prezzo al pezzo (facoltativo)">
+    <button class="add-btn" type="submit" aria-label="Aggiungi alla lista" data-icon="plus"></button>
+    <datalist id="suggestions"></datalist>
+  </form>
+
+  <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Valore del buono, anche a spesa iniziata -->
+  <dialog class="sheet" id="sheet-ticket" aria-labelledby="tk-title">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <h2 id="tk-title">Valore del buono</h2>
+      <p class="muted">Puoi cambiarlo anche a spesa iniziata: il conto si aggiorna subito.</p>
+      <input class="input big" id="tk-input" type="text" inputmode="decimal" aria-label="Valore del buono in euro">
+      <div class="chips" id="tk-chips"></div>
+      <label class="check-row">
+        <input type="checkbox" id="tk-default">
+        <span>Usalo sempre (diventa il valore predefinito)</span>
+      </label>
+      <div class="row actions">
+        <button class="btn" type="button" data-close>Annulla</button>
+        <button class="btn primary" type="button" id="tk-apply">Applica</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modifica di un prodotto -->
+  <dialog class="sheet" id="sheet-item" aria-labelledby="it-title">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <h2 id="it-title">Prodotto</h2>
+      <label class="field"><span>Nome</span>
+        <input class="input" id="it-name" type="text" maxlength="80" autocapitalize="sentences">
+      </label>
+      <div class="row">
+        <label class="field grow"><span>Prezzo al pezzo</span>
+          <input class="input" id="it-price" type="text" inputmode="decimal" placeholder="0,00">
+        </label>
+        <div class="field"><span>Quantità</span>
+          <div class="stepper large">
+            <button type="button" id="it-dec" aria-label="Uno in meno" data-icon="minus"></button>
+            <output id="it-qty">1</output>
+            <button type="button" id="it-inc" aria-label="Uno in più" data-icon="plus"></button>
+          </div>
+        </div>
+      </div>
+      <p class="muted small" id="it-line"></p>
+      <div class="row actions">
+        <button class="btn danger" type="button" id="it-del">Elimina</button>
+        <button class="btn primary" type="button" id="it-save">Salva</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Impostazioni personali (restano su questo dispositivo) -->
+  <dialog class="sheet" id="sheet-settings" aria-labelledby="st-title">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <h2 id="st-title">Impostazioni</h2>
+      <label class="field"><span>Il tuo nome</span>
+        <input class="input" id="st-nome" type="text" maxlength="30" placeholder="Facoltativo" autocomplete="given-name">
+      </label>
+      <label class="field"><span>Valore predefinito del buono</span>
+        <input class="input" id="st-ticket" type="text" inputmode="decimal" placeholder="7,60">
+      </label>
+      <div class="row">
+        <label class="field grow"><span>Buoni che hai</span>
+          <input class="input" id="st-disp" type="text" inputmode="numeric" placeholder="Non contarli">
+        </label>
+        <label class="field grow"><span>Massimo per spesa</span>
+          <input class="input" id="st-max" type="text" inputmode="numeric" placeholder="Nessuno">
+        </label>
+      </div>
+      <p class="muted small">In Italia si possono usare fino a 8 buoni pasto alla volta. Se scrivi quanti buoni hai,
+        a fine spesa SpesaMi scala quelli usati.</p>
+      <div class="field"><span>Aspetto</span>
+        <div class="seg" id="st-tema" role="group" aria-label="Aspetto">
+          <button type="button" data-v="auto">Automatico</button>
+          <button type="button" data-v="light">Chiaro</button>
+          <button type="button" data-v="dark">Scuro</button>
+        </div>
+      </div>
+      <div class="field"><span>Backup (per passare a un altro telefono)</span>
+        <div class="row">
+          <button class="btn" type="button" id="st-export" data-icon="download">Esporta</button>
+          <button class="btn" type="button" id="st-import" data-icon="upload">Importa</button>
+        </div>
+        <input type="file" id="st-file" accept="application/json,.json" hidden>
+      </div>
+      <div class="row actions">
+        <button class="btn" type="button" data-close>Annulla</button>
+        <button class="btn primary" type="button" id="st-save">Salva</button>
+      </div>
+      <p class="version">SpesaMi 2.0 · i tuoi dati restano su questo dispositivo</p>
+    </div>
+  </dialog>
+
+  <!-- Azioni sulla spesa -->
+  <dialog class="sheet" id="sheet-menu" aria-label="Azioni sulla spesa">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <nav class="menu">
+        <button type="button" id="mn-install" data-icon="install" hidden>Installa l'app</button>
+        <button type="button" id="mn-done" data-icon="flag">Spesa finita</button>
+        <button type="button" id="mn-taken" data-icon="check">Togli i prodotti presi</button>
+        <button type="button" id="mn-again" data-icon="repeat">Rimetti tutto da prendere</button>
+        <button type="button" id="mn-share" data-icon="share">Condividi la lista</button>
+        <button type="button" id="mn-clear" class="danger" data-icon="trash">Svuota la lista</button>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Conferme -->
+  <dialog class="sheet" id="sheet-ask" aria-labelledby="ask-title">
+    <div class="sheet-card">
+      <div class="grabber"></div>
+      <h2 id="ask-title"></h2>
+      <p class="muted" id="ask-text"></p>
+      <div class="stack">
+        <button class="btn primary" type="button" id="ask-ok"></button>
+        <button class="btn" type="button" id="ask-alt" hidden></button>
+        <button class="btn ghost" type="button" id="ask-no">Annulla</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
